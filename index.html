@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ant Nest Heater Voltage Calculator</title>
+<style>
+  :root {
+    --bg: #0f1115;
+    --panel: #181b22;
+    --panel-2: #1f232c;
+    --text: #e8ecf1;
+    --muted: #9aa3b2;
+    --accent: #ff8a3d;
+    --accent-2: #ffb072;
+    --warn-bg: #3a1e10;
+    --warn-border: #c2410c;
+    --ok-bg: #102a1c;
+    --ok-border: #15803d;
+    --border: #262b35;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.5;
+  }
+
+  .container {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 24px 16px 80px;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 24px;
+  }
+
+  h1 {
+    font-size: 1.5rem;
+    margin: 0 0 6px;
+  }
+
+  .subtitle {
+    color: var(--muted);
+    font-size: 0.95rem;
+    margin: 0;
+  }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+
+  label {
+    display: block;
+    font-size: 0.9rem;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  select, input[type="number"] {
+    width: 100%;
+    padding: 12px 14px;
+    background: var(--panel-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font-size: 1rem;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+
+  select:focus, input:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+
+  .field { margin-bottom: 14px; }
+
+  button {
+    width: 100%;
+    padding: 14px;
+    background: var(--accent);
+    color: #1a1209;
+    border: none;
+    border-radius: 10px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+
+  button:hover { background: var(--accent-2); }
+  button:active { transform: translateY(1px); }
+
+  .equation {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 0.9rem;
+    margin-top: 10px;
+    color: var(--accent-2);
+    word-break: break-all;
+  }
+
+  .result {
+    margin-top: 14px;
+    padding: 16px;
+    border-radius: 10px;
+    background: var(--ok-bg);
+    border: 1px solid var(--ok-border);
+  }
+
+  .result .voltage {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--accent-2);
+    margin: 4px 0;
+  }
+
+  .result .start-low {
+    font-size: 0.95rem;
+    color: var(--text);
+  }
+
+  .result .start-low strong { color: var(--accent-2); }
+
+  .warning {
+    margin-top: 10px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: var(--warn-bg);
+    border: 1px solid var(--warn-border);
+    color: #fed7aa;
+    font-size: 0.9rem;
+  }
+
+  .note {
+    margin-top: 12px;
+    font-size: 0.85rem;
+    color: var(--muted);
+    font-style: italic;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 6px;
+    font-size: 0.95rem;
+  }
+
+  th, td {
+    padding: 10px 8px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+
+  th {
+    color: var(--muted);
+    font-weight: 500;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  td:last-child { color: var(--accent-2); font-weight: 600; }
+
+  h2 {
+    font-size: 1.05rem;
+    margin: 0 0 12px;
+    color: var(--text);
+  }
+
+  h3 {
+    font-size: 0.95rem;
+    margin: 14px 0 6px;
+    color: var(--accent-2);
+  }
+
+  .growth-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+
+  .growth-card {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+  }
+
+  .growth-card h4 {
+    margin: 0 0 8px;
+    font-size: 0.95rem;
+    color: var(--text);
+  }
+
+  .growth-card ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    font-size: 0.88rem;
+  }
+
+  .growth-card li {
+    padding: 3px 0;
+    color: var(--muted);
+  }
+
+  .growth-card li strong {
+    color: var(--text);
+    display: inline-block;
+    min-width: 88px;
+  }
+
+  .growth-card .best {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+    font-size: 0.88rem;
+    color: var(--accent-2);
+  }
+
+  @media (max-width: 520px) {
+    h1 { font-size: 1.3rem; }
+    .growth-grid { grid-template-columns: 1fr; }
+    .card { padding: 16px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <h1>Ant Nest Heater Voltage Calculator</h1>
+    <p class="subtitle">Camponotus floridanus &amp; Camponotus castaneus</p>
+  </header>
+
+  <div class="card">
+    <div class="field">
+      <label for="species">Species</label>
+      <select id="species">
+        <option value="floridanus">Florida carpenter ant — Camponotus floridanus</option>
+        <option value="castaneus">Chestnut carpenter ant — Camponotus castaneus</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="temp">Target nest temperature (°F)</label>
+      <input id="temp" type="number" step="0.1" placeholder="e.g. 91" value="91">
+    </div>
+
+    <button id="calc">Calculate Voltage</button>
+
+    <div class="equation" id="equation"></div>
+
+    <div id="output"></div>
+
+    <p class="note">Calibration is based on your measured data and should be verified with the thermal camera after stabilizing.</p>
+  </div>
+
+  <div class="card">
+    <h2>Common Targets</h2>
+    <table>
+      <thead>
+        <tr><th>Species</th><th>Target</th><th>Voltage</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Floridanus</td><td>91°F</td><td>≈ 2.91V</td></tr>
+        <tr><td>Chestnut</td><td>87°F</td><td>≈ 2.62V</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>Brood Growth Temperature Guide</h2>
+    <div class="growth-grid">
+
+      <div class="growth-card">
+        <h4>Camponotus floridanus</h4>
+        <ul>
+          <li><strong>Slow:</strong> 75–82°F</li>
+          <li><strong>Medium:</strong> 83–88°F</li>
+          <li><strong>Explosive:</strong> 89–94°F</li>
+        </ul>
+        <div class="best">Best overall enclosure: ~86–90°F</div>
+      </div>
+
+      <div class="growth-card">
+        <h4>Camponotus castaneus</h4>
+        <ul>
+          <li><strong>Slow:</strong> 72–80°F</li>
+          <li><strong>Medium:</strong> 81–86°F</li>
+          <li><strong>Explosive:</strong> 87–92°F</li>
+        </ul>
+        <div class="best">Best overall enclosure: ~83–88°F</div>
+      </div>
+
+    </div>
+    <p class="note">
+      These ranges target the heated nest spot. Always provide a thermal gradient
+      so workers and brood can self-regulate, and keep the hydration/outworld
+      end cooler than the brood chamber.
+    </p>
+  </div>
+
+</div>
+
+<script>
+  const SPECIES = {
+    floridanus: {
+      label: "Camponotus floridanus",
+      a: 1.9803,
+      b: -2.4396,
+      c: 81.3094,
+      vMin: 1.37,
+      vMax: 5.99,
+      tMin: 80,
+      tMax: 138,
+      equation: "T = 1.9803x² − 2.4396x + 81.3094"
+    },
+    castaneus: {
+      label: "Camponotus castaneus",
+      a: 3.6746,
+      b: -9.8122,
+      c: 87.4537,
+      vMin: 1.33,
+      vMax: 5.43,
+      tMin: 80,
+      tMax: 144,
+      equation: "T = 3.6746x² − 9.8122x + 87.4537"
+    }
+  };
+
+  const speciesEl = document.getElementById("species");
+  const tempEl = document.getElementById("temp");
+  const calcBtn = document.getElementById("calc");
+  const eqEl = document.getElementById("equation");
+  const outEl = document.getElementById("output");
+
+  function showEquation() {
+    const s = SPECIES[speciesEl.value];
+    eqEl.textContent = s.equation + "   (valid " + s.vMin + "–" + s.vMax + "V, ~" + s.tMin + "–" + s.tMax + "°F)";
+  }
+
+  function solveVoltage(s, T) {
+    const a = s.a, b = s.b, c = s.c;
+    const disc = b * b - 4 * a * (c - T);
+    if (disc < 0) return null;
+    const sqrtD = Math.sqrt(disc);
+    const x1 = (-b + sqrtD) / (2 * a);
+    const x2 = (-b - sqrtD) / (2 * a);
+    const candidates = [x1, x2].filter(x => isFinite(x) && x > 0);
+    if (candidates.length === 0) return null;
+    const inRange = candidates.find(x => x >= s.vMin - 0.5 && x <= s.vMax + 0.5);
+    if (inRange !== undefined) return inRange;
+    return candidates.reduce((best, x) =>
+      Math.abs(x - (s.vMin + s.vMax) / 2) < Math.abs(best - (s.vMin + s.vMax) / 2) ? x : best
+    );
+  }
+
+  function calculate() {
+    const s = SPECIES[speciesEl.value];
+    const T = parseFloat(tempEl.value);
+    outEl.innerHTML = "";
+
+    if (!isFinite(T)) {
+      outEl.innerHTML = '<div class="warning">Please enter a valid temperature.</div>';
+      return;
+    }
+
+    const v = solveVoltage(s, T);
+    if (v === null) {
+      outEl.innerHTML = '<div class="warning">No real voltage solution exists for that target with this species.</div>';
+      return;
+    }
+
+    const startLow = Math.max(0, v - 0.1);
+
+    let html = '<div class="result">' +
+      '<div>Required voltage</div>' +
+      '<div class="voltage">' + v.toFixed(2) + ' V</div>' +
+      '<div class="start-low">Start slightly lower at <strong>' + startLow.toFixed(2) + ' V</strong> and dial up after stabilization.</div>' +
+      '</div>';
+
+    const warnings = [];
+    if (T < s.tMin || T > s.tMax) {
+      warnings.push("Target " + T.toFixed(1) + "°F is outside the calibrated temperature range (" + s.tMin + "–" + s.tMax + "°F) for " + s.label + ".");
+    }
+    if (v < s.vMin || v > s.vMax) {
+      warnings.push("Calculated voltage " + v.toFixed(2) + "V is outside the measured voltage range (" + s.vMin + "–" + s.vMax + "V). Treat as extrapolation.");
+    }
+
+    if (warnings.length) {
+      html += '<div class="warning"><strong>Warning:</strong> ' + warnings.join(" ") + "</div>";
+    }
+
+    outEl.innerHTML = html;
+  }
+
+  speciesEl.addEventListener("change", showEquation);
+  calcBtn.addEventListener("click", calculate);
+  tempEl.addEventListener("keydown", e => { if (e.key === "Enter") calculate(); });
+
+  showEquation();
+  calculate();
+</script>
+
+</body>
+</html>
